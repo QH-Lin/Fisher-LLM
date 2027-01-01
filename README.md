@@ -1,90 +1,90 @@
 <h1 align="center">Fisher-LLM</h1>
 
 <p align="center">
-  <b>The Fisher Geometry of LLMs: From Euclidean Parameter Space to the Policy Manifold</b>
+  <b>大语言模型的 Fisher 几何：从欧氏参数空间迈向概率流形</b>
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="./README_zh.md">简体中文</a> · <a href="#papers-and-citation">Papers and Citation</a>
+  <b>简体中文</b> · <a href="./README_en.md">English</a> · <a href="#论文与引用">论文与引用</a>
 </p>
 
-> **Core:** Moving LLMs from flat Euclidean parameter space into the Fisher geometry of the policy manifold—enabling a deeper, fundamental understanding of LLM weight space and training dynamics.
+> **核心：** 将 LLM 从平直的欧氏参数空间迁入概率流形的 Fisher 几何空间，让人们更本质地理解大模型权重空间与训练过程的内在规律。
 
 ---
 
-## Principle: From Euclidean Space to Fisher Space
+## 原理：从欧氏空间到 Fisher 空间
 
-A neural network's weights $\theta \in \mathbb{R}^d$ are merely **coordinates**; the physical object that actually governs behavior is the conditional probability distribution (policy manifold) $p_\theta(y \mid x)$ they induce. Between the two lies a highly nonlinear, overparameterized map $\theta \mapsto p_\theta$, creating a fundamental divide:
+神经网络的权重 $`\theta \in \mathbb{R}^d`$ 只是模型的**坐标表象**，真正决定模型行为的实体，是它所诱导的条件概率分布（策略流形）$`p_\theta(y \mid x)`$。两者之间隔着高度非线性的过参数化映射 $`\theta \mapsto p_\theta`$，这决定了两种空间的本质分野：
 
-- **Euclidean space ($\|d\|_2^2$) measures raw coordinate change:** It treats every direction in weight space as flat and identical, blind to the vast gulf between redundant flat directions that barely touch outputs and the handful of steep directions that reshape reasoning behavior.
-- **Fisher space ($d^\top F_0 d$) measures true distributional distance:** As the intrinsic, reparameterization-invariant Riemannian metric on the policy manifold, it captures how far a parameter perturbation $d$ actually moves the model's output distribution (locally equivalent to KL divergence).
+- **欧氏空间**（$`\|d\|_2^2`$）：只看坐标数值的变化。它默认所有参数方向平直且等价，分辨不出绝大多数对输出几乎没有影响的平坦冗余方向，与极少数牵动模型行为剧变的陡峭方向。
+- **Fisher 空间**（$`d^\top F_0 d`$）：度量分布上的真实距离。作为概率流形上内禀的黎曼度量（不受参数化方式影响），它直接刻画权重扰动 $`d`$ 在模型输出分布上走出的真实步长（局部等价于 KL 散度）。
 
-For reasoning models, sampling multiple complete trajectories $y_{qm} \sim p_\theta(\cdot\mid x_q)$ per **unlabeled** prompt and centering their sequence score gradients $g_{qm} = \nabla_\theta \log p_\theta(y_{qm}\mid x_q)$ around the prompt mean $\bar{g}_q$ filters out harmless shifts that lift or lower all candidate paths together, yielding the **prompt-centered empirical trajectory Fisher ($F_0$)**:
+面向推理模型，我们对每道**无标签**题目自采样多条完整思维链轨迹 $`y_{qm} \sim p_\theta(\cdot \mid x_q)`$，将序列得分梯度 $`g_{qm} = \nabla_\theta \log p_\theta(y_{qm} \mid x_q)`$ 减去题内均值 $`\bar{g}_q`$（滤掉令所有候选路径同涨同跌的无效平移），即得**题内中心化经验轨迹 Fisher**（$`F_0$`）：
 
-$$
+```math
 F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar{g}_q)^\top, \qquad d^\top F_0 d \approx 2\,\mathbb{E}_x D_{\mathrm{KL}}\!\left(p_\theta(\cdot\mid x)\,\Vert\,p_{\theta+d}(\cdot\mid x)\right).
-$$
+```
 
-Once viewed through this intrinsic manifold geometry, a seemingly uniform sea of hundreds of billions of weights immediately reveals a sharp geometric skeleton: a handful of principal axes carry **`30–300×`** higher curvature than the background, and the active core governing reasoning forks shrinks to just **`1.3%`** at `550B`, leaving the overwhelming majority of directions as a flat redundant backdrop.
+在欧氏坐标下显得庞大而均匀的千亿权重，一旦切入概率流形的内禀 Fisher 几何，立刻浮现出清晰的几何骨架：极少数主轴的曲率高出背景 **`30–300×`**，而真正支配推理分叉的核心在 `550B` 规模下仅收缩至约 **`1.3%`**，其余绝大多数方向都是平坦的冗余空间。
 
 <p align="center">
-  <img src="./assets/00_euclidean_to_fisher.gif" width="88%" alt="From Euclidean Parameter Space to the Fisher Policy Manifold" />
+  <img src="./assets/00_euclidean_to_fisher_zh.gif" width="88%" alt="从欧氏参数空间到 Fisher 概率流形" />
 </p>
 
 ---
 
-## Applications Grounded in This Principle
+## 基于本原理的应用
 
-### 1. Length Dial
-> [Paper I · Steepest Paths First: The Initial Fisher Geometry of Reasoning RL](https://arxiv.org/abs/2611.39758)
+### 1. 长度拨盘
+> [论文 I · Steepest Paths First: The Initial Fisher Geometry of Reasoning RL](https://arxiv.org/abs/2611.39758)
 
-In the unlabeled trajectory Fisher space, the single steepest principal axis $u_0$ naturally corresponds to the model's "thinking length" degree of freedom—a built-in control knob already hidden inside pretrained base weights rather than invented by post-training. With **zero RL and zero labels**, a single static weight shift along $u_0$ acts like a bidirectional dial: turning it forward stretches reasoning chains **`4.2×`** and boosts held-out MATH accuracy by **`+13.77 pp`** (`+14.0 pp` on dev), turning it backward makes responses concise, while pushing too far runs into verbose truncation.
+在无标签构造的轨迹 Fisher 空间中，最陡峭的第一主轴 $`u_0`$ 天然对应模型的“思考长度”自由度——它不是后训练造出来的，而是预训练基座权重里早已埋好的控制旋钮。**零 RL、零标签**，仅沿 $`u_0`$ 做一次静态权重拨动，就能像拧旋钮一样双向控制推理链的展开与收缩：顺拨即可将思考链拉长 **`4.2×`** 并带动留出集 MATH 准确率跃升 **`+13.77 pp`**（验证集曲线 `+14.0 pp`），反拨则让回复迅速收短，而拨过头则会因过度冗长撞上上下文上限。
 
 <p align="center">
-  <img src="./assets/01_length_dial.gif" width="88%" alt="Length Dial along u0 (Paper I Fig. 1b)" />
+  <img src="./assets/01_length_dial_zh.gif" width="88%" alt="长度拨盘（论文 I Fig. 1b）" />
 </p>
 
-### 2. RL Dynamics
-> [Paper I · Steepest Paths First: The Initial Fisher Geometry of Reasoning RL](https://arxiv.org/abs/2611.39758)
+### 2. RL 动力学
+> [论文 I · Steepest Paths First: The Initial Fisher Geometry of Reasoning RL](https://arxiv.org/abs/2611.39758)
 
-Viewing reasoning reinforcement learning (GRPO) through Fisher geometry turns an opaque training curve into a crisp two-stage dynamical story: in the first **20 steps**, the optimizer races down a tiny **6-dimensional** high-curvature subspace ($D_6$), rapidly extending chain-of-thought length to capture roughly **60%** of total gains by unlocking latent base modes; after a sharp step-20 phase transition, length plateaus and optimization moves into the vast, flat orthogonal complement $E_\perp$, where genuine error recovery and deeper generalization emerge (while exposing subtle precision traps from BF16 rounding).
+用 Fisher 几何透视推理强化学习（GRPO），原本像黑盒一样的训练过程显露出清晰的两阶段演化规律：前 **20 步**优化器顺着曲率最陡的极低维主子空间（仅 **6 维** $`D_6`$）“顺坡疾走”，迅速拉长思维链并拿走约 **60%** 的总提分，实质是释放基座已有的推理模式；跨过第 **20 步**相变拐点后，长度趋于稳定，训练重心转向庞大而平坦的正交补空间 $`E_\perp`$，在精修中真正学出纠错与深层泛化能力（同时也揭示了低精度 BF16 舍入带来的隐蔽更新偏差）。
 
 <p align="center">
-  <img src="./assets/02_rl_dynamics.gif" width="88%" alt="Two-Stage RL Dynamics (Paper I Fig. 1c)" />
+  <img src="./assets/02_rl_dynamics_zh.gif" width="88%" alt="RL 两阶段动力学（论文 I Fig. 1c）" />
 </p>
 
-### 3. Weight Editing to Curb Overthinking
-> [Paper II · StratEdit: Curbing Overthinking Across 8B–550B LLMs via <0.3% Static Weight Edits Without RL](https://arxiv.org/abs/2612.04220)
+### 3. 权重编辑治过度思考
+> [论文 II · StratEdit: Curbing Overthinking Across 8B–550B LLMs via <0.3% Static Weight Edits Without RL](https://arxiv.org/abs/2612.04220)
 
-Reasoning models routinely keep second-guessing themselves long after solving an easy question, yet still need deep multi-step deliberation on genuinely hard problems. Using trajectory Fisher geometry to isolate the tiny set of weights driving idle looping, a single offline static edit to **`<0.3%`** of parameters (**`0.030%`** on `DeepSeek V4.1` / `550B`)—with **zero RL and zero inference overhead**—cuts **75%–79%** of idle tails on easy questions while keeping hard derivations intact (on `DeepSeek V4.1`, average length drops **`21.2%`** across 9 benchmarks while accuracy improves by **`2.17` percentage points**, and the same tiny delta transfers zero-shot across checkpoints).
+推理模型在简单题上常常答对之后仍在反复自我怀疑、空转赘述，而在难题上又需要充分的多步推演。借助轨迹 Fisher 定位与冗余空转强相关的极少量权重，**零 RL、零推理开销**，仅离线静态改写 **`<0.3%`**（`DeepSeek V4.1` / `550B` 仅 **`0.030%`**）权重，就能让模型学会“见好就收”：简单题精准切掉 **75%–79%** 的答后空转，难题依然保持深度思考——在 `DeepSeek V4.1` 九项评测基准中平均缩短 **`21.2%`**，精度反而提升 **`2.17` 个百分点**，且同一份极小增量还能跨版本零样本直接迁移生效。
 
 <p align="center">
-  <img src="./assets/03_stratedit.gif" width="88%" alt="StratEdit Static Weight Editing (Paper II Fig. 1a-b)" />
+  <img src="./assets/03_stratedit_zh.gif" width="88%" alt="StratEdit 静态权重编辑治过度思考（论文 II Fig. 1a-b）" />
 </p>
 
-### 4. Quantization
-> [Paper IV · FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models](https://arxiv.org/abs/2612.33476)
+### 4. 量化
+> [论文 IV · FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models](https://arxiv.org/abs/2612.33476)
 
-Standard low-bit quantization measures distortion via flat Euclidean MSE, assuming large-magnitude weights matter most and small weights are expendable. On the Fisher policy manifold, however, a large weight that shifts competing reasoning paths together leaves the decision balance level—whereas a tiny fraction of critical weights directly flips the reasoning fork (in a `35B MoE`, just **`4.1%`** core weights hold **`90.8%`** of trajectory curvature). Protecting these **small yet critical weights** via curvature-weighted quantization and grid alignment recovers up to **`+28.1 pp`** on AIME at 3-bit without costly online rotations and delivers **`2.6×`** native 4-bit speedup.
+传统低比特量化只按欧氏误差（MSE）衡量权重损失，默认“数值大就重要、数值小就可丢”。但放到概率流形的 Fisher 几何里，令候选推理路径同涨同跌的大权重其实不会倾斜决策天平，反倒是左右分叉走向的极少数关键权重决定成败（如 `35B MoE` 中仅 **`4.1%`** 核心权重就承载了 **`90.8%`** 的轨迹曲率）。量化时按曲率敏感度对这些**数值小但关键的权重**施加加权保护与网格对齐——无需昂贵的在线旋转，3-bit 量化即可在 AIME 上挽回高达 **`+28.1 pp`**，4-bit 原生推理提速 **`2.6×`**。
 
 <p align="center">
-  <img src="./assets/04_fisherquant.gif" width="88%" alt="FisherQuant Reasoning-Fork Balance (Paper IV Fig. 1) & Protection of Small Critical Weights" />
+  <img src="./assets/04_fisherquant_zh.gif" width="88%" alt="FisherQuant 分叉天平（论文 IV Fig. 1）与小数值重要权重的加权保护" />
 </p>
 
 ---
 
-## Infrastructure for Half-Trillion Fisher Decomposition
+## 超大规模 Fisher 分解的基础设施
 
 ### 5. `FisherAcc`
-> [Paper III · FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs](https://arxiv.org/abs/2612.33050)
+> [论文 III · FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs](https://arxiv.org/abs/2612.33050)
 
-Bringing Fisher geometry to frontier models with hundreds of billions of parameters hits an immediate systems wall: full curvature matrices are far too large to materialize or factorize naively. `FisherAcc` exploits the naturally low-rank dual structure of the empirical trajectory Fisher—shifting exact eigendecomposition from the massive parameter dimension into the compact trajectory dimension—and pairs it with MoE-aware partitioning and multi-tier memory pipelining to compress full-parameter exact Fisher decomposition from `0.6B` up to `550B` (`DeepSeek V4.1`) from OOM or days down to **`1.5–18.1` minutes** (**`14.0` min** on 64 NPUs, FP64 fidelity **`≥ 0.9994`**).
+要把 Fisher 几何算子真正用上千亿乃至半万亿级大模型，绕不开高维曲率矩阵存不下、算不动的工程瓶颈。`FisherAcc` 利用经验轨迹 Fisher 天然的极低秩对偶结构，将原本在庞大参数维度上的分解巧妙转化到轻量的轨迹维度，并结合面向 MoE 稀疏架构的切分与多级内存流水治理，把 `0.6B` 至 `550B`（`DeepSeek V4.1`）全参数精确 Fisher 分解从显存溢出或数天耗时压缩至 **`1.5–18.1` 分钟**（64 卡仅 **`14.0` 分钟**，FP64 精度 **`≥ 0.9994`**），为上述所有信息几何方法提供统一底座。
 
 ---
 
-## Papers and Citation
+## 论文与引用
 
-This repository summarizes the four papers in the Fisher-LLM series:
+本仓库汇总了以下四篇 Fisher-LLM 系列论文：
 
 1. **Steepest Paths First: The Initial Fisher Geometry of Reasoning RL** — [arXiv:2611.39758](https://arxiv.org/abs/2611.39758)
 2. **StratEdit: Curbing Overthinking Across 8B–550B LLMs via <0.3% Static Weight Edits Without RL** — [arXiv:2612.04220](https://arxiv.org/abs/2612.04220)
@@ -92,7 +92,7 @@ This repository summarizes the four papers in the Fisher-LLM series:
 4. **FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models** — [arXiv:2612.33476](https://arxiv.org/abs/2612.33476)
 
 <details>
-<summary><b>Expand BibTeX (or see CITATION.cff)</b></summary>
+<summary><b>展开 BibTeX 引用（或见 CITATION.cff）</b></summary>
 
 ```bibtex
 @article{lin2026steepest,
@@ -132,4 +132,4 @@ This repository summarizes the four papers in the Fisher-LLM series:
 
 ---
 
-**Contact:** Qihong Lin / 林琦宏 ([`linqihong1@huawei.com`](mailto:linqihong1@huawei.com) · [Homepage](https://qh-lin.github.io/)) · [Apache-2.0 License](./LICENSE)
+**联系：** 林琦宏 / Qihong Lin（[`linqihong1@huawei.com`](mailto:linqihong1@huawei.com) · [主页](https://qh-lin.github.io/)） · [Apache-2.0 License](./LICENSE)
