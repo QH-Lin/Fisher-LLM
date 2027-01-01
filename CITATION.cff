@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you find the Fisher-LLM research series, formulations, or findings helpful in your work, please cite the relevant papers below."
+title: "Fisher-LLM: The Fisher Geometry of LLMs — From Euclidean Parameter Space to the Policy Manifold"
+abstract: "Moving LLMs from flat Euclidean parameter space into the Fisher geometry of the policy manifold—enabling a deeper, fundamental understanding of LLM weight space and training dynamics."
+license: Apache-2.0
+repository-code: "https://github.com/QH-Lin/Fisher-LLM"
+url: "https://github.com/QH-Lin/Fisher-LLM"
+authors:
+  - family-names: Lin
+    given-names: Qihong
+    affiliation: Huawei Technologies Co., Ltd.
+    website: "https://qh-lin.github.io/"
+  - family-names: Yan
+    given-names: Huabing
+    affiliation: Huawei Technologies Co., Ltd.
+keywords:
+  - information-geometry
+  - fisher-information
+  - reasoning-llms
+  - reinforcement-learning
+  - weight-editing
+  - quantization
+  - mixture-of-experts
+references:
+  - type: article
+    title: "Steepest Paths First: The Initial Fisher Geometry of Reasoning RL"
+    authors:
+      - family-names: Lin
+        given-names: Qihong
+      - family-names: Fang
+        given-names: Wenyi
+      - family-names: Yan
+        given-names: Huabing
+    year: 2026
+    url: "https://arxiv.org/abs/2611.39758"
+  - type: article
+    title: "StratEdit: Curbing Overthinking Across 8B-550B LLMs via <0.3% Static Weight Edits Without RL"
+    authors:
+      - family-names: Lin
+        given-names: Qihong
+      - family-names: Xie
+        given-names: Xinyu
+      - family-names: Yan
+        given-names: Huabing
+    year: 2026
+    url: "https://arxiv.org/abs/2612.04220"
+  - type: article
+    title: "FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs"
+    authors:
+      - family-names: Lin
+        given-names: Qihong
+      - family-names: Liu
+        given-names: Jiang
+      - family-names: Zhou
+        given-names: Zhi
+      - family-names: Yan
+        given-names: Huabing
+    year: 2026
+    url: "https://arxiv.org/abs/2612.33050"
+  - type: article
+    title: "FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models"
+    authors:
+      - family-names: Lin
+        given-names: Qihong
+      - family-names: Wang
+        given-names: Zongzuo
+      - family-names: Yan
+        given-names: Huabing
+    year: 2026
+    url: "https://arxiv.org/abs/2612.33476"
