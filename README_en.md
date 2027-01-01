@@ -19,7 +19,7 @@ A neural network's weights $`\theta \in \mathbb{R}^d`$ are merely **coordinates*
 - **Euclidean space** ($`\|d\|_2^2`$): measures raw coordinate change. It treats every direction in weight space as flat and identical, blind to the vast gulf between redundant flat directions that barely touch outputs and the handful of steep directions that reshape reasoning behavior.
 - **Fisher space** ($`d^\top F_0 d`$): measures true distributional distance. As the intrinsic, reparameterization-invariant Riemannian metric on the policy manifold, it captures how far a parameter perturbation $`d`$ actually moves the model's output distribution (locally equivalent to KL divergence).
 
-For reasoning models, sampling multiple complete trajectories $`y_{qm} \sim p_\theta(\cdot \mid x_q)`$ per **unlabeled** prompt and centering their sequence score gradients $`g_{qm} = \nabla_\theta \log p_\theta(y_{qm} \mid x_q)`$ around the prompt mean $`\bar{g}_q`$ filters out harmless shifts that lift or lower all candidate paths together, yielding the **prompt-centered empirical trajectory Fisher** ($`F_0$`):
+For reasoning models, sampling multiple complete trajectories $`y_{qm} \sim p_\theta(\cdot \mid x_q)`$ per **unlabeled** prompt and centering their sequence score gradients $`g_{qm} = \nabla_\theta \log p_\theta(y_{qm} \mid x_q)`$ around the prompt mean $`\bar{g}_q`$ filters out harmless shifts that lift or lower all candidate paths together, yielding the **prompt-centered empirical trajectory Fisher** ($`F_0`$):
 
 ```math
 F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar{g}_q)^\top, \qquad d^\top F_0 d \approx 2\,\mathbb{E}_x D_{\mathrm{KL}}\!\left(p_\theta(\cdot\mid x)\,\Vert\,p_{\theta+d}(\cdot\mid x)\right).

@@ -19,7 +19,7 @@
 - **欧氏空间**（$`\|d\|_2^2`$）：只看坐标数值的变化。它默认所有参数方向平直且等价，分辨不出绝大多数对输出几乎没有影响的平坦冗余方向，与极少数牵动模型行为剧变的陡峭方向。
 - **Fisher 空间**（$`d^\top F_0 d`$）：度量分布上的真实距离。作为概率流形上内禀的黎曼度量（不受参数化方式影响），它直接刻画权重扰动 $`d`$ 在模型输出分布上走出的真实步长（局部等价于 KL 散度）。
 
-面向推理模型，我们对每道**无标签**题目自采样多条完整思维链轨迹 $`y_{qm} \sim p_\theta(\cdot \mid x_q)`$，将序列得分梯度 $`g_{qm} = \nabla_\theta \log p_\theta(y_{qm} \mid x_q)`$ 减去题内均值 $`\bar{g}_q`$（滤掉令所有候选路径同涨同跌的无效平移），即得**题内中心化经验轨迹 Fisher**（$`F_0$`）：
+面向推理模型，我们对每道**无标签**题目自采样多条完整思维链轨迹 $`y_{qm} \sim p_\theta(\cdot \mid x_q)`$，将序列得分梯度 $`g_{qm} = \nabla_\theta \log p_\theta(y_{qm} \mid x_q)`$ 减去题内均值 $`\bar{g}_q`$（滤掉令所有候选路径同涨同跌的无效平移），即得**题内中心化经验轨迹 Fisher**（$`F_0`$）：
 
 ```math
 F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar{g}_q)^\top, \qquad d^\top F_0 d \approx 2\,\mathbb{E}_x D_{\mathrm{KL}}\!\left(p_\theta(\cdot\mid x)\,\Vert\,p_{\theta+d}(\cdot\mid x)\right).
