@@ -62,7 +62,16 @@ F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar
   <img src="./assets/03_stratedit_zh.gif" width="88%" alt="StratEdit 静态权重编辑治过度思考（论文 II Fig. 1a-b）" />
 </p>
 
-### 4. 量化
+### 4. 权重编辑破除推理死循环
+> [论文 V · LoopEdit: Breaking Reasoning Loop Attractors via Single-Token Weight Editing](https://arxiv.org/abs/2612.48787)
+
+推理模型在低温度或贪婪解码下极易陷入逐字复读的**周期性死循环**——固定权重探针表明，这是权重锁定的深势阱吸引子，即便在分叉点强行换掉复读词，仍有 **79%–88%** 的轨迹重返死循环。`LoopEdit` 无需人工示例、验证采样或在线参考模型，仅在少量循环起始分叉点（`42–105` 个单 token）上以 **KL 最小化**的保序方式压制复读词，并用冻结输出头的精确离线 KL 缓存锚定正常推理：在 `35B` 模型上仅更新 **`2.92%`** 线性注意力投影权重即可消除 **`90.7%`** 周期死循环并提分 **`+6.3 pp`**；与 `StratEdit` 按序串联（而非在欧氏参数空间直接相加——后者虽近乎正交却仍会在输出概率流形上产生非线性串扰），可同时根治过度思考与死循环，总截断率从 **`16.7%`** 降至 **`2.8%`**、平均缩短 **`41.5%`** 且精度提升 **`7.6` 个百分点**。
+
+<p align="center">
+  <img src="./assets/05_loopedit_zh.gif" width="88%" alt="LoopEdit 单 Token 权重编辑破除死循环吸引子（论文 V Fig. 1b-c）" />
+</p>
+
+### 5. 量化
 > [论文 IV · FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models](https://arxiv.org/abs/2612.33476)
 
 传统低比特量化只按欧氏误差（MSE）衡量权重损失，默认“数值大就重要、数值小就可丢”。但放到概率流形的 Fisher 几何里，令候选推理路径同涨同跌的大权重其实不会倾斜决策天平，反倒是左右分叉走向的极少数关键权重决定成败（如 `35B MoE` 中仅 **`4.1%`** 核心权重就承载了 **`90.8%`** 的轨迹曲率）。量化时按曲率敏感度对这些**数值小但关键的权重**施加加权保护与网格对齐——无需昂贵的在线旋转，3-bit 量化即可在 AIME 上挽回高达 **`+28.1 pp`**，4-bit 原生推理提速 **`2.6×`**。
@@ -75,7 +84,7 @@ F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar
 
 ## 超大规模 Fisher 分解的基础设施
 
-### 5. `FisherAcc`
+### 6. `FisherAcc`
 > [论文 III · FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs](https://arxiv.org/abs/2612.33050)
 
 要把 Fisher 几何算子真正用上千亿乃至半万亿级大模型，绕不开高维曲率矩阵存不下、算不动的工程瓶颈。`FisherAcc` 利用经验轨迹 Fisher 天然的极低秩对偶结构，将原本在庞大参数维度上的分解巧妙转化到轻量的轨迹维度，并结合面向 MoE 稀疏架构的切分与多级内存流水治理，把 `0.6B` 至 `550B`（`DeepSeek V4.1`）全参数精确 Fisher 分解从显存溢出或数天耗时压缩至 **`1.5–18.1` 分钟**（64 卡仅 **`14.0` 分钟**，FP64 精度 **`≥ 0.9994`**），为上述所有信息几何方法提供统一底座。
@@ -84,12 +93,13 @@ F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar
 
 ## 论文与引用
 
-本仓库汇总了以下四篇 Fisher-LLM 系列论文：
+本仓库汇总了以下五篇 Fisher-LLM 系列论文：
 
 1. **Steepest Paths First: The Initial Fisher Geometry of Reasoning RL** — [arXiv:2611.39758](https://arxiv.org/abs/2611.39758)
 2. **StratEdit: Curbing Overthinking Across 8B–550B LLMs via <0.3% Static Weight Edits Without RL** — [arXiv:2612.04220](https://arxiv.org/abs/2612.04220)
 3. **FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs** — [arXiv:2612.33050](https://arxiv.org/abs/2612.33050)
 4. **FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models** — [arXiv:2612.33476](https://arxiv.org/abs/2612.33476)
+5. **LoopEdit: Breaking Reasoning Loop Attractors via Single-Token Weight Editing** — [arXiv:2612.48787](https://arxiv.org/abs/2612.48787)
 
 <details>
 <summary><b>展开 BibTeX 引用（或见 CITATION.cff）</b></summary>
@@ -125,6 +135,14 @@ F_0 = \frac{1}{QM}\sum_{q=1}^{Q}\sum_{m=1}^{M}(g_{qm} - \bar{g}_q)(g_{qm} - \bar
   journal = {arXiv preprint arXiv:2612.33476},
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.33476}
+}
+
+@article{lin2026loopedit,
+  title   = {{LoopEdit}: Breaking Reasoning Loop Attractors via Single-Token Weight Editing},
+  author  = {Lin, Qihong and Xu, Dong and Yan, Huabing},
+  journal = {arXiv preprint arXiv:2612.48787},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.48787}
 }
 ```
 

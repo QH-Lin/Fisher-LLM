@@ -62,7 +62,16 @@ Reasoning models routinely keep second-guessing themselves long after solving an
   <img src="./assets/03_stratedit.gif" width="88%" alt="StratEdit Static Weight Editing (Paper II Fig. 1a-b)" />
 </p>
 
-### 4. Quantization
+### 4. Weight Editing to Break Reasoning Loops
+> [Paper V · LoopEdit: Breaking Reasoning Loop Attractors via Single-Token Weight Editing](https://arxiv.org/abs/2612.48787)
+
+Under greedy or low-temperature decoding, reasoning models often collapse into verbatim **periodic repetition loops**—weight-locked attractors where forcing a non-copy token without changing weights still leaves **79%–88%** of trajectories relapsing into a cycle. Requiring no human demonstrations, continuation rollouts, or online reference models, `LoopEdit` applies a **KL-minimal**, order-preserving cap solely to the copy token at `42–105` loop-onset fork tokens while anchoring normal reasoning via an exact offline frozen-head KL cache: on `Qwen3.5-35B-A3B`, updating just **`2.92%`** linear-attention projection weights eliminates **`90.7%`** of periodic loops and raises accuracy by **`+6.3 pp`**. Sequentially composing `StratEdit → LoopEdit` (rather than naive Euclidean weight addition, which fails due to nonlinear output-manifold interference despite near-orthogonality) cures both overthinking and loops—cutting total truncation from **`16.7%`** to **`2.8%`**, shortening responses by **`41.5%`**, and boosting accuracy by **`7.6` percentage points**.
+
+<p align="center">
+  <img src="./assets/05_loopedit.gif" width="88%" alt="LoopEdit Single-Token Weight Editing to Break Reasoning Loop Attractors (Paper V Fig. 1b-c)" />
+</p>
+
+### 5. Quantization
 > [Paper IV · FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models](https://arxiv.org/abs/2612.33476)
 
 Standard low-bit quantization measures distortion via flat Euclidean MSE, assuming large-magnitude weights matter most and small weights are expendable. On the Fisher policy manifold, however, a large weight that shifts competing reasoning paths together leaves the decision balance level—whereas a tiny fraction of critical weights directly flips the reasoning fork (in a `35B MoE`, just **`4.1%`** core weights hold **`90.8%`** of trajectory curvature). Protecting these **small yet critical weights** via curvature-weighted quantization and grid alignment recovers up to **`+28.1 pp`** on AIME at 3-bit without costly online rotations and delivers **`2.6×`** native 4-bit speedup.
@@ -75,7 +84,7 @@ Standard low-bit quantization measures distortion via flat Euclidean MSE, assumi
 
 ## Infrastructure for Half-Trillion Fisher Decomposition
 
-### 5. `FisherAcc`
+### 6. `FisherAcc`
 > [Paper III · FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs](https://arxiv.org/abs/2612.33050)
 
 Bringing Fisher geometry to frontier models with hundreds of billions of parameters hits an immediate systems wall: full curvature matrices are far too large to materialize or factorize naively. `FisherAcc` exploits the naturally low-rank dual structure of the empirical trajectory Fisher—shifting exact eigendecomposition from the massive parameter dimension into the compact trajectory dimension—and pairs it with MoE-aware partitioning and multi-tier memory pipelining to compress full-parameter exact Fisher decomposition from `0.6B` up to `550B` (`DeepSeek V4.1`) from OOM or days down to **`1.5–18.1` minutes** (**`14.0` min** on 64 NPUs, FP64 fidelity **`≥ 0.9994`**).
@@ -84,12 +93,13 @@ Bringing Fisher geometry to frontier models with hundreds of billions of paramet
 
 ## Papers and Citation
 
-This repository summarizes the four papers in the Fisher-LLM series:
+This repository summarizes the five papers in the Fisher-LLM series:
 
 1. **Steepest Paths First: The Initial Fisher Geometry of Reasoning RL** — [arXiv:2611.39758](https://arxiv.org/abs/2611.39758)
 2. **StratEdit: Curbing Overthinking Across 8B–550B LLMs via <0.3% Static Weight Edits Without RL** — [arXiv:2612.04220](https://arxiv.org/abs/2612.04220)
 3. **FisherAcc: Minute-Scale Full-Parameter Empirical Fisher Eigenspaces for 550B LLMs** — [arXiv:2612.33050](https://arxiv.org/abs/2612.33050)
 4. **FisherQuant: Trajectory-Sensitive Low-Bit Quantization for Reasoning Models** — [arXiv:2612.33476](https://arxiv.org/abs/2612.33476)
+5. **LoopEdit: Breaking Reasoning Loop Attractors via Single-Token Weight Editing** — [arXiv:2612.48787](https://arxiv.org/abs/2612.48787)
 
 <details>
 <summary><b>Expand BibTeX (or see CITATION.cff)</b></summary>
@@ -125,6 +135,14 @@ This repository summarizes the four papers in the Fisher-LLM series:
   journal = {arXiv preprint arXiv:2612.33476},
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.33476}
+}
+
+@article{lin2026loopedit,
+  title   = {{LoopEdit}: Breaking Reasoning Loop Attractors via Single-Token Weight Editing},
+  author  = {Lin, Qihong and Xu, Dong and Yan, Huabing},
+  journal = {arXiv preprint arXiv:2612.48787},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.48787}
 }
 ```
 

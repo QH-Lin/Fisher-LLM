@@ -68,3 +68,14 @@ references:
         given-names: Huabing
     year: 2026
     url: "https://arxiv.org/abs/2612.33476"
+  - type: article
+    title: "LoopEdit: Breaking Reasoning Loop Attractors via Single-Token Weight Editing"
+    authors:
+      - family-names: Lin
+        given-names: Qihong
+      - family-names: Xu
+        given-names: Dong
+      - family-names: Yan
+        given-names: Huabing
+    year: 2026
+    url: "https://arxiv.org/abs/2612.48787"
